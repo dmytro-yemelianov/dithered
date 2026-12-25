@@ -33,6 +33,8 @@ pub struct Host {
     /// Last viewport (framebuffer pixels) and points-per-canvas-pixel, for mouse mapping.
     pub viewport: Option<Viewport>,
     pub canvas_scale_points: f32,
+    /// Centre of the canvas on screen (points).
+    pub canvas_centre: egui::Pos2,
     window_px: [u32; 2],
     quit: bool,
     script: crate::script::Script,
@@ -69,7 +71,7 @@ impl Host {
         let events = kernel.listen("*");
         let ctx = cc.egui_ctx.clone();
         kernel.set_waker(move || ctx.request_repaint());
-        crate::ui::style(&cc.egui_ctx);
+        crate::ui::style(&cc.egui_ctx, false);
         Ok(Self {
             kernel,
             renderer: Arc::new(Mutex::new(Some(renderer))),
@@ -83,6 +85,7 @@ impl Host {
             api: None,
             viewport: None,
             canvas_scale_points: 1.0,
+            canvas_centre: egui::Pos2::ZERO,
             window_px: [1, 1],
             quit: false,
             script: crate::script::Script::from_env(),
@@ -359,7 +362,14 @@ impl Host {
         let params = state.render_params();
         let effects = state.effects.clone();
         let colors = self.kernel.service::<PaletteService>().map(|p| p.colors()).unwrap_or_default();
-        let vp = compute_viewport(window_px, (view.pixel_width, view.pixel_height), view.scale, ppp);
+        // The touch layout docks its panels, so the canvas gets the room they leave free.
+        let area = if self.ui.touch { self.ui.canvas_rect.intersect(screen) } else { screen };
+        let px = |v: f32| (v * ppp).round().max(0.0) as u32;
+        let area_px = [px(area.width()).max(1), px(area.height()).max(1)];
+        let mut vp = compute_viewport(area_px, (view.pixel_width, view.pixel_height), view.scale, ppp);
+        vp.x += px(area.min.x - screen.min.x) as i32;
+        vp.y += px(area.min.y - screen.min.y) as i32;
+        self.canvas_centre = area.center();
         self.viewport = Some(vp);
         self.canvas_scale_points = vp.w as f32 / ppp / view.pixel_width.max(1) as f32;
         let time = self.fixed_time.unwrap_or_else(|| ctx.input(|i| i.time) as f32);
@@ -476,6 +486,7 @@ impl eframe::App for Host {
         crate::dropped::handle(self, ctx);
         input::handle(self, ctx);
         ui::draw(self, ctx);
+        self.ui.canvas_rect = ctx.available_rect();
         input::after_ui(ctx);
         self.handle_events(ctx);
         self.render(ctx);

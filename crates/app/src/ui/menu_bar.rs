@@ -11,7 +11,7 @@ use super::UiState;
 pub fn draw(ctx: &egui::Context, st: &mut UiState, specs: &Specs, snap: &Snapshot, acts: &mut Actions) {
     egui::TopBottomPanel::top("menu_bar").show(ctx, |ui| {
         egui::MenuBar::new().ui(ui, |ui| {
-            ui.menu_button("File", |ui| file_menu(ui, specs, acts));
+            ui.menu_button("File", |ui| file_menu(ui, st.touch, specs, acts));
             ui.menu_button("View", |ui| view_menu(ui, st, specs, snap, acts));
             ui.menu_button("Recording", |ui| recording_menu(ui, st, specs, snap, acts));
             ui.menu_button("Help", |ui| {
@@ -26,7 +26,7 @@ pub fn draw(ctx: &egui::Context, st: &mut UiState, specs: &Specs, snap: &Snapsho
     });
 }
 
-fn file_menu(ui: &mut egui::Ui, specs: &Specs, acts: &mut Actions) {
+fn file_menu(ui: &mut egui::Ui, touch: bool, specs: &Specs, acts: &mut Actions) {
     // "Load Image..." was dead in Python (it crashed on a string). Open… adds the picked files as
     // assets (`add_asset`, through crate::dropped) and loads the first, like dropping them.
     let open = ui.add_enabled(specs.has("add_asset"), egui::Button::new("Open…"));
@@ -35,6 +35,10 @@ fn file_menu(ui: &mut egui::Ui, specs: &Specs, acts: &mut Actions) {
     }
     if ui.button("Refresh Assets").clicked() {
         acts.send("refresh_assets", json!({}));
+    }
+    // Phone and tablet apps have no Quit; on a web page it would only leave a dead canvas.
+    if touch {
+        return;
     }
     ui.separator();
     if ui.add(egui::Button::new("Quit").shortcut_text("Q")).clicked() {
@@ -57,6 +61,14 @@ fn view_menu(ui: &mut egui::Ui, st: &mut UiState, specs: &Specs, snap: &Snapshot
         acts.send("menu_set_visible", json!({"visible": menu}));
     }
     r.on_disabled_hover_text("Overlay menu: not available yet");
+    if st.touch {
+        // The tabs open the panels, and Safari on a phone has no fullscreen for a page.
+        ui.separator();
+        if ui.button("Hide Interface (tap to show)").clicked() {
+            acts.send("set_ui_visible", json!({"visible": false}));
+        }
+        return;
+    }
     let mut fullscreen = snap.view.fullscreen;
     if ui.checkbox(&mut fullscreen, "Fullscreen (F11)").changed() {
         acts.send("toggle_fullscreen", json!({}));

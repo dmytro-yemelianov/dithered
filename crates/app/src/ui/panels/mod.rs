@@ -19,7 +19,7 @@ mod video;
 use eframe::egui;
 
 use super::data::{Actions, Snapshot, Specs};
-use super::UiState;
+use super::{Sheet, UiState};
 pub use recording::output_dir as recording_output_dir;
 
 /// A toggleable panel window.
@@ -153,6 +153,102 @@ fn window(ctx: &egui::Context, cx: &mut Cx, panel: Panel, body: impl FnOnce(&mut
     }
 }
 
+/// The tabs of the touch layout, most used first.
+const TABS: [Panel; 12] = [
+    Panel::Presets,
+    Panel::Assets,
+    Panel::Palette,
+    Panel::Effects,
+    Panel::Display,
+    Panel::Recording,
+    Panel::VideoControls,
+    Panel::Pipeline,
+    Panel::Quotes,
+    Panel::Menu,
+    Panel::Settings,
+    Panel::Info,
+];
+
+/// Width of the tab column when the screen is wider than high.
+const TAB_COLUMN: f32 = 124.0;
+
+/// The layout for phones and tablets: a row of tabs at the bottom and at most one panel, docked above them,
+/// so the picture stays visible. On a screen lying on its side, where height is scarce, the tabs
+/// are a column on the left and the panel is on the right.
+pub fn draw_touch(ctx: &egui::Context, st: &mut UiState, specs: &Specs, snap: &Snapshot, acts: &mut Actions) {
+    let shader = super::data::str_of(&snap.shader, &["name"]);
+    let mut sheet = st.dock().filter(|s| *s != Sheet::Shader || shader.is_some());
+    let screen = ctx.content_rect();
+    let wide = screen.width() > screen.height();
+    let shader_tab = shader.is_some().then_some((Sheet::Shader, "Shader"));
+    let tabs: Vec<_> = shader_tab
+        .into_iter()
+        .chain(TABS.map(|p| (Sheet::Panel(p), if p == Panel::VideoControls { "Video" } else { p.label() })))
+        .collect();
+    let mut tab = |ui: &mut egui::Ui, (tab, label): (Sheet, &str), size: egui::Vec2| {
+        let open = sheet == Some(tab);
+        let button = egui::Button::selectable(open, label).frame_when_inactive(true).min_size(size);
+        if ui.add(button).clicked() {
+            sheet = (!open).then_some(tab);
+        }
+    };
+    if wide {
+        egui::SidePanel::left("tabs_side").exact_width(TAB_COLUMN).resizable(false).show(ctx, |ui| {
+            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                let width = ui.available_width();
+                tabs.iter().for_each(|t| tab(ui, *t, egui::vec2(width, 0.0)));
+            });
+        });
+    } else {
+        egui::TopBottomPanel::bottom("tabs").show(ctx, |ui| {
+            ui.add_space(4.0);
+            egui::ScrollArea::horizontal().show(ui, |ui| {
+                ui.horizontal(|ui| tabs.iter().for_each(|t| tab(ui, *t, egui::Vec2::ZERO)));
+            });
+            ui.add_space(4.0);
+        });
+    }
+    st.set_sheet(sheet);
+    let cx = &mut Cx { st, specs, snap, acts };
+    if let Some(sheet) = sheet {
+        let body = |ui: &mut egui::Ui| {
+            ui.add_space(4.0);
+            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| match sheet {
+                Sheet::Panel(p) => panel_body(p, ui, cx),
+                Sheet::Shader => shader::body(ui, cx, shader.as_deref().unwrap_or_default()),
+            });
+        };
+        if wide {
+            egui::SidePanel::right("sheet")
+                .exact_width((screen.width() * 0.42).min(360.0))
+                .resizable(false)
+                .show(ctx, body);
+        } else {
+            egui::TopBottomPanel::bottom("sheet").exact_height(screen.height() * 0.42).show(ctx, body);
+        }
+    }
+    about::window(ctx, cx);
+}
+
+/// What a panel shows, without its window.
+fn panel_body(panel: Panel, ui: &mut egui::Ui, cx: &mut Cx) {
+    match panel {
+        Panel::Presets => presets::ui(ui, cx),
+        Panel::Palette => palette::ui(ui, cx),
+        Panel::Display => display::ui(ui, cx),
+        Panel::Assets => assets::ui(ui, cx),
+        Panel::Effects => effects::ui(ui, cx),
+        Panel::Quotes => quotes::ui(ui, cx),
+        Panel::Pipeline => pipeline::ui(ui, cx),
+        Panel::Recording => recording::ui(ui, cx),
+        Panel::Settings => settings::ui(ui, cx),
+        Panel::Menu => overlay_menu::ui(ui, cx),
+        Panel::VideoControls => video::ui(ui, cx),
+        Panel::Info => info::ui(ui, cx),
+        Panel::PanelControls => panel_controls::body(ui, cx),
+    }
+}
+
 /// Draws every open panel, in the Python draw order.
 pub fn draw_all(ctx: &egui::Context, st: &mut UiState, specs: &Specs, snap: &Snapshot, acts: &mut Actions) {
     let cx = &mut Cx { st, specs, snap, acts };
@@ -182,7 +278,7 @@ mod tests {
     /// Runs one headless egui frame with every panel open and returns the queued commands.
     pub(crate) fn run_frame(snap: &Snapshot, specs: &Specs, st: &mut UiState) -> Actions {
         let ctx = egui::Context::default();
-        super::super::style(&ctx);
+        super::super::style(&ctx, false);
         let mut acts = Actions::default();
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 1024.0))),
@@ -202,6 +298,35 @@ mod tests {
         }
         st.show_about = true;
         st
+    }
+
+    /// One pass of the touch layout; returns the room left for the picture.
+    fn phone_frame(ctx: &egui::Context, st: &mut UiState, w: f32, h: f32, events: Vec<egui::Event>) -> egui::Rect {
+        let (snap, specs) = (Snapshot::default(), Specs::default());
+        let mut acts = Actions::default();
+        let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h)));
+        let mut free = egui::Rect::NOTHING;
+        let _ = ctx.run(egui::RawInput { screen_rect, events, ..Default::default() }, |ctx| {
+            super::super::menu_bar::draw(ctx, st, &specs, &snap, &mut acts);
+            draw_touch(ctx, st, &specs, &snap, &mut acts);
+            free = ctx.available_rect();
+        });
+        free
+    }
+
+    #[test]
+    fn every_panel_leaves_room_for_the_picture_on_phones_and_tablets() {
+        for (w, h) in [(402.0, 700.0), (874.0, 340.0), (744.0, 1050.0), (1133.0, 650.0)] {
+            for panel in Panel::VIEW {
+                let ctx = egui::Context::default();
+                super::super::style(&ctx, true);
+                let mut st = UiState { touch: true, ..Default::default() };
+                st.set_open(panel, true);
+                phone_frame(&ctx, &mut st, w, h, vec![]);
+                let free = phone_frame(&ctx, &mut st, w, h, vec![]);
+                assert!(free.width() >= 340.0 && free.height() >= 270.0, "{panel:?} on {w}x{h}: {free:?}");
+            }
+        }
     }
 
     #[test]

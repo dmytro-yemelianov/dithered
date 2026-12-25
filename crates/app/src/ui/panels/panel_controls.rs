@@ -44,11 +44,14 @@ pub fn window(ctx: &egui::Context, cx: &mut Cx) {
     }
 }
 
-fn body(ui: &mut egui::Ui, cx: &mut Cx) {
+pub fn body(ui: &mut egui::Ui, cx: &mut Cx) {
     let w = ui.available_width();
     let button = |ui: &mut egui::Ui, label: &str, fill: Color32| {
-        ui.add_sized([w, 25.0], egui::Button::new(egui::RichText::new(label).color(Color32::WHITE)).fill(fill))
-            .clicked()
+        ui.add_sized(
+            [w, ui.spacing().interact_size.y.max(25.0)],
+            egui::Button::new(egui::RichText::new(label).color(Color32::WHITE)).fill(fill),
+        )
+        .clicked()
     };
     for (group, items) in GROUPS {
         ui.separator();

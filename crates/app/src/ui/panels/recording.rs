@@ -76,14 +76,14 @@ fn body(ui: &mut egui::Ui, cx: &mut Cx) {
         ui.separator();
         settings(ui, cx);
         ui.separator();
-        let w = ui.available_width();
-        if ui.add_sized([w, 22.0], egui::Button::new("Start Recording")).clicked() {
+        let (w, h) = (ui.available_width(), ui.spacing().interact_size.y.max(22.0));
+        if ui.add_sized([w, h], egui::Button::new("Start Recording")).clicked() {
             cx.send("recording", json!({"action": "start"}));
         }
         ui.label(RichText::new("Tip: F8 starts and stops recording, F9 pauses").weak());
     } else {
-        let w = ui.available_width();
-        if ui.add_sized([w, 22.0], egui::Button::new("Stop Recording")).clicked() {
+        let (w, h) = (ui.available_width(), ui.spacing().interact_size.y.max(22.0));
+        if ui.add_sized([w, h], egui::Button::new("Stop Recording")).clicked() {
             cx.send("recording", json!({"action": "stop"}));
         }
         let (label, action) = if status == "paused" { ("Resume", "resume") } else { ("Pause", "pause") };

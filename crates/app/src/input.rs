@@ -11,7 +11,7 @@ use eframe::egui::{self, Key, PointerButton};
 use crate::host::Host;
 use crate::services::assets::AssetService;
 use crate::services::keymap::KeymapService;
-use crate::services::state::StateService;
+use crate::services::state::{StateService, MAX_ZOOM, MIN_ZOOM};
 use crate::store::AssetKind;
 use crate::ui::Panel;
 
@@ -19,6 +19,8 @@ use crate::ui::Panel;
 pub struct InputState {
     /// Mouse drag: the pointer position (points) the pan target already follows.
     drag: Option<egui::Pos2>,
+    /// A two-finger gesture that started on the picture is in progress.
+    pinch: bool,
 }
 
 /// The settings panel draws from the `keybindings` reply but has no kernel access, so the
@@ -189,11 +191,19 @@ fn continuous_keys(host: &mut Host, ctx: &egui::Context) {
     }
 }
 
-/// Drag to pan, wheel to zoom (spec §3). The drag maps mouse points to canvas pixels with the
+/// Drag to pan, wheel or pinch to zoom (spec §3). The drag maps mouse points to canvas pixels with the
 /// canvas's real on-screen scale, so the image follows the pointer at any window size or DPI.
 /// Wheel up magnifies (the Python app had it reversed) and horizontal-only scrolls are ignored.
 fn mouse(host: &mut Host, ctx: &egui::Context) {
-    let over_ui = ctx.is_pointer_over_area() || ctx.wants_pointer_input();
+    let pointer = ctx.input(|i| i.pointer.interact_pos());
+    // egui only knows this pass's side panels once they are drawn, so those (the menu bar and the
+    // touch layout's tabs and sheet) are recognised by the area they left free in the last pass.
+    let over_ui = ctx.is_pointer_over_area()
+        || ctx.wants_pointer_input()
+        || pointer.is_some_and(|p| !host.ui.canvas_rect.contains(p));
+    if touch_gestures(host, ctx, over_ui) {
+        return;
+    }
     let (press, down, release, pos, wheel) = ctx.input(|i| {
         (
             i.pointer.button_pressed(PointerButton::Primary),
@@ -212,23 +222,101 @@ fn mouse(host: &mut Host, ctx: &egui::Context) {
     if let (Some(from), Some(to)) = (host_input(host).drag, pos) {
         if from != to {
             host_input(host).drag = Some(to);
-            let Some(state) = host.kernel.service::<StateService>() else { return };
-            let v = &state.view;
-            let (pw, ph) = (v.pixel_width.max(1) as f32, v.pixel_height.max(1) as f32);
-            let (zoom, canvas_aspect) = (v.target_zoom, pw / ph);
-            // A shader asset fills the canvas; images are fitted into it.
-            let shader = host.kernel.service::<AssetService>().and_then(|a| a.current.as_ref());
-            let shader = shader.is_some_and(|c| c.kind == AssetKind::Shader);
-            let image_aspect = if shader { canvas_aspect } else { v.image_aspect };
-            let scale = host.canvas_scale_points.max(1e-3);
-            let moved = [(to.x - from.x) / scale / pw, (to.y - from.y) / scale / ph];
-            let [dx, dy] = pan_for(moved, zoom, image_aspect, canvas_aspect);
+            let Some(view) = CanvasView::of(host) else { return };
+            let [dx, dy] = pan_for(view.fraction(to - from), view.zoom, view.image_aspect, view.canvas_aspect);
             host.send(ctx, "pan", json!({"dx": dx, "dy": dy}));
         }
     }
     if let Some(factor) = wheel.filter(|_| !over_ui) {
         host.send(ctx, "zoom", json!({"factor": factor.clamp(0.01, 100.0)}));
     }
+}
+
+/// What the pointer mapping needs to know about the picture on screen.
+struct CanvasView {
+    zoom: f32,
+    image_aspect: f32,
+    canvas_aspect: f32,
+    /// Canvas size on screen, in points.
+    size: egui::Vec2,
+}
+
+impl CanvasView {
+    fn of(host: &Host) -> Option<Self> {
+        let v = &host.kernel.service::<StateService>()?.view;
+        let pixels = egui::vec2(v.pixel_width.max(1) as f32, v.pixel_height.max(1) as f32);
+        let canvas_aspect = pixels.x / pixels.y;
+        // A shader asset fills the canvas; images are fitted into it.
+        let shader = host.kernel.service::<AssetService>().and_then(|a| a.current.as_ref());
+        let shader = shader.is_some_and(|c| c.kind == AssetKind::Shader);
+        Some(Self {
+            zoom: v.target_zoom,
+            image_aspect: if shader { canvas_aspect } else { v.image_aspect },
+            canvas_aspect,
+            size: pixels * host.canvas_scale_points.max(1e-3),
+        })
+    }
+
+    /// A distance on screen (points) as a fraction of the canvas.
+    fn fraction(&self, d: egui::Vec2) -> [f32; 2] {
+        [d.x / self.size.x, d.y / self.size.y]
+    }
+}
+
+/// Two fingers on the picture zoom it around the point between them and move it; a trackpad pinch
+/// zooms around the pointer. Returns whether two fingers are down, in which case the pointer
+/// (egui reports the first finger as one) must not also drag the picture.
+fn touch_gestures(host: &mut Host, ctx: &egui::Context, over_ui: bool) -> bool {
+    // A tap on the picture brings a hidden interface back: there is no F1 key on a phone.
+    if host.ui.touch && !host.ui.interface_visible && ctx.input(|i| i.pointer.primary_clicked()) {
+        host.send(ctx, "set_ui_visible", json!({"visible": true}));
+    }
+    let (multi, touching, trackpad, pointer) =
+        ctx.input(|i| (i.multi_touch(), i.any_touches(), trackpad_zoom(&i.events), i.pointer.latest_pos()));
+    let Some(m) = multi else {
+        host_input(host).pinch = false;
+        // Safari also reports a two-finger touch as a trackpad pinch; `multi_touch` covers that.
+        if let (Some(factor), Some(at)) = (trackpad.filter(|_| !touching && !over_ui), pointer) {
+            pinch(host, ctx, at, factor, egui::Vec2::ZERO);
+        }
+        return false;
+    };
+    let input = host_input(host);
+    // The first finger decides: on the picture it has started a drag.
+    input.pinch |= input.drag.is_some() || !over_ui;
+    input.drag = None;
+    if input.pinch {
+        pinch(host, ctx, m.center_pos, m.zoom_delta, m.translation_delta);
+    }
+    true
+}
+
+/// Magnifies the picture by `factor` around `at` and moves it by `moved` (both in points).
+fn pinch(host: &mut Host, ctx: &egui::Context, at: egui::Pos2, factor: f32, moved: egui::Vec2) {
+    let Some(view) = CanvasView::of(host) else { return };
+    let zoom = (view.zoom / factor.max(1e-3)).clamp(MIN_ZOOM, MAX_ZOOM);
+    let centre = view.fraction(at - host.canvas_centre);
+    let around = pan_for_zoom(centre, view.zoom, zoom, view.image_aspect, view.canvas_aspect);
+    let shift = pan_for(view.fraction(moved), zoom, view.image_aspect, view.canvas_aspect);
+    if zoom != view.zoom {
+        host.send(ctx, "set_zoom", json!({"zoom": zoom}));
+    }
+    let (dx, dy) = (around[0] + shift[0], around[1] + shift[1]);
+    if dx != 0.0 || dy != 0.0 {
+        host.send(ctx, "pan", json!({"dx": dx, "dy": dy}));
+    }
+}
+
+/// The pan that keeps the picture still at `at` (from the canvas centre, as a fraction of the
+/// canvas, y down) while the zoom goes from `from` to `to`.
+fn pan_for_zoom(at: [f32; 2], from: f32, to: f32, image_aspect: f32, canvas_aspect: f32) -> [f32; 2] {
+    pan_for(at, to - from, image_aspect, canvas_aspect)
+}
+
+/// The magnification asked for by trackpad pinches in this pass, if any.
+fn trackpad_zoom(events: &[egui::Event]) -> Option<f32> {
+    let factor: f32 = events.iter().map(|e| if let egui::Event::Zoom(f) = e { *f } else { 1.0 }).product();
+    (factor != 1.0).then_some(factor)
 }
 
 /// The pan that moves the picture by `moved` (a fraction of the canvas, y down) on screen. The
@@ -344,6 +432,30 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_pinch_keeps_the_picture_under_the_fingers() {
+        let at = [0.7f32, 0.2f32];
+        for (from, to) in [(1.0, 0.5), (0.3, 0.9), (2.0, 2.0)] {
+            for (image, canvas) in [(1.0, 1.0), (1.78, 0.75), (0.6, 1.33)] {
+                let pan = pan_for_zoom([at[0] - 0.5, at[1] - 0.5], from, to, image, canvas);
+                let before = image_uv(at, from, [0.0, 0.0], image, canvas);
+                let after = image_uv(at, to, pan, image, canvas);
+                for i in 0..2 {
+                    assert!(
+                        (before[i] - after[i]).abs() < 1e-4,
+                        "{from}->{to}, {image}/{canvas}: {before:?} {after:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn trackpad_pinches_multiply() {
+        assert_eq!(trackpad_zoom(&[egui::Event::Zoom(2.0), egui::Event::Zoom(1.5)]), Some(3.0));
+        assert_eq!(trackpad_zoom(&[egui::Event::PointerGone]), None);
     }
 
     #[test]

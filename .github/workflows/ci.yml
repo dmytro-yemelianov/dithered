@@ -118,14 +118,11 @@ jobs:
         with:
           tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
       - name: Build
-        run: web/build.sh
+        run: web/build.sh && web/package.sh site
       - uses: actions/upload-artifact@v7
         with:
           name: dithergl-web
-          path: |
-            web/index.html
-            web/favicon.png
-            web/pkg/
+          path: site
           retention-days: 14
 
   # macOS and Windows runners cost several times more minutes in a private repository,

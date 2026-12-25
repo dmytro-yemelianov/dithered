@@ -37,6 +37,23 @@ pub struct UiState {
     /// Asset folder shown in the Assets panel (resolved once).
     asset_root: Option<String>,
     show_about: bool,
+    /// The layout for phones and tablets: larger controls, and tabs with one docked panel
+    /// instead of windows. Set once at the start (see `crate::web`).
+    pub touch: bool,
+    /// The docked panel of the touch layout, to tell which one was opened last.
+    sheet: Option<Sheet>,
+    /// Whether the interface was shown in the last pass (F1 hides it).
+    pub interface_visible: bool,
+    /// The part of the window the menu bar and docked panels left free in the last pass (points).
+    pub canvas_rect: egui::Rect,
+}
+
+/// A panel docked in the touch layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sheet {
+    Panel(Panel),
+    /// The controls of the loaded shader.
+    Shader,
 }
 
 impl Default for UiState {
@@ -58,6 +75,10 @@ impl Default for UiState {
             kb_filter: String::new(),
             asset_root: None,
             show_about: false,
+            touch: false,
+            sheet: None,
+            interface_visible: true,
+            canvas_rect: egui::Rect::EVERYTHING,
         }
     }
 }
@@ -80,6 +101,27 @@ impl UiState {
 
     pub fn toggle(&mut self, panel: Panel) {
         self.panels[panel as usize] ^= true;
+    }
+
+    /// The docked panel of the touch layout. Panels are opened in several places (tabs, the
+    /// Recording and Help menus), so this picks the one opened last and closes the others.
+    fn dock(&mut self) -> Option<Sheet> {
+        let shown = self.sheet;
+        let newest = Panel::VIEW.into_iter().find(|p| self.is_open(*p) && shown != Some(Sheet::Panel(*p)));
+        let sheet = match (newest, shown) {
+            (Some(p), _) => Some(Sheet::Panel(p)),
+            (None, Some(Sheet::Panel(p))) if !self.is_open(p) => None,
+            (None, shown) => shown,
+        };
+        self.set_sheet(sheet);
+        sheet
+    }
+
+    fn set_sheet(&mut self, sheet: Option<Sheet>) {
+        for p in Panel::VIEW {
+            self.set_open(p, sheet == Some(Sheet::Panel(p)));
+        }
+        self.sheet = sheet;
     }
 }
 
@@ -116,10 +158,14 @@ fn grey(v: f32) -> Color32 {
 
 /// Compact dark style after the Python ImGui theme: square corners, 0.1 grey translucent
 /// windows, 0.2/0.3/0.4 frames and 0.25/0.35/0.45 buttons.
-pub fn style(ctx: &egui::Context) {
+///
+/// With `touch` the controls are large enough for fingers.
+pub fn style(ctx: &egui::Context, touch: bool) {
     use egui::{FontId, TextStyle};
-    ctx.set_visuals(egui::Visuals::dark());
-    ctx.style_mut(|s| {
+    // The colours below only suit the dark theme, whatever the system is set to.
+    ctx.set_theme(egui::Theme::Dark);
+    ctx.set_visuals_of(egui::Theme::Dark, egui::Visuals::dark());
+    ctx.style_mut_of(egui::Theme::Dark, |s| {
         let v = &mut s.visuals;
         v.window_corner_radius = CornerRadius::ZERO;
         v.menu_corner_radius = CornerRadius::ZERO;
@@ -160,6 +206,18 @@ pub fn style(ctx: &egui::Context) {
             (TextStyle::Monospace, FontId::monospace(12.0)),
         ]
         .into();
+        if touch {
+            let sp = &mut s.spacing;
+            sp.item_spacing = egui::vec2(8.0, 8.0);
+            sp.button_padding = egui::vec2(10.0, 6.0);
+            sp.interact_size.y = 34.0;
+            sp.icon_width = 22.0;
+            sp.icon_width_inner = 14.0;
+            sp.slider_width = 170.0;
+            for font in s.text_styles.values_mut() {
+                font.size += 2.0;
+            }
+        }
     });
 }
 
@@ -177,9 +235,14 @@ pub fn draw(host: &mut Host, ctx: &egui::Context) {
     // The renderer and the PageUp/PageDown/Enter keys follow the menu service, even with the UI hidden.
     host.ui.menu_visible = snap.menu_visible().unwrap_or(false);
     let mut acts = Actions::default();
+    host.ui.interface_visible = snap.view.ui_visible;
     if snap.view.ui_visible {
         menu_bar::draw(ctx, &mut host.ui, &specs, &snap, &mut acts);
-        panels::draw_all(ctx, &mut host.ui, &specs, &snap, &mut acts);
+        if host.ui.touch {
+            panels::draw_touch(ctx, &mut host.ui, &specs, &snap, &mut acts);
+        } else {
+            panels::draw_all(ctx, &mut host.ui, &specs, &snap, &mut acts);
+        }
     }
     host.ui.specs = Some(specs);
     for (method, params) in acts.calls {
@@ -210,6 +273,33 @@ fn notices(host: &mut Host, ctx: &egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_light_system_theme_keeps_the_dark_interface() {
+        let ctx = egui::Context::default();
+        style(&ctx, false);
+        let input = egui::RawInput { system_theme: Some(egui::Theme::Light), ..Default::default() };
+        let _ = ctx.run(input, |_| {});
+        assert!(ctx.style().visuals.dark_mode);
+        assert_eq!(ctx.style().visuals.window_corner_radius, CornerRadius::ZERO);
+    }
+
+    #[test]
+    fn the_touch_layout_docks_the_panel_opened_last() {
+        let mut st = UiState::default();
+        assert_eq!(st.dock(), None);
+        st.set_open(Panel::Effects, true);
+        assert_eq!(st.dock(), Some(Sheet::Panel(Panel::Effects)));
+        st.set_open(Panel::Settings, true); // Help > Keyboard Shortcuts
+        assert_eq!(st.dock(), Some(Sheet::Panel(Panel::Settings)));
+        assert!(!st.is_open(Panel::Effects));
+        st.set_open(Panel::Settings, false);
+        assert_eq!(st.dock(), None);
+        st.set_sheet(Some(Sheet::Shader));
+        assert_eq!(st.dock(), Some(Sheet::Shader));
+        st.set_open(Panel::Assets, true);
+        assert_eq!(st.dock(), Some(Sheet::Panel(Panel::Assets)));
+    }
 
     #[test]
     fn panel_list_from_the_environment() {

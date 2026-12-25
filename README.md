@@ -9,6 +9,8 @@ It is written in Rust. The same code runs on the desktop (macOS, Linux, Windows)
 the browser (WebAssembly + WebGL2), with no runtime dependencies. On the desktop, ffmpeg
 is used as an external program for video playback and recording. In the browser, the
 `<video>` element and MediaRecorder do that job, so recordings download as MP4 or WebM.
+**Try it: <https://dmytro-yemelianov.github.io/dithered/>**, also on a phone or tablet.
+
 It is a port of an earlier Python version (not in this repository) and reproduces its frames
 pixel for pixel, apart from the differences listed below.
 
@@ -25,6 +27,11 @@ Options: `--assets DIR` (default `./assets`), `--image NAME` (default `lisa.jpg`
 `DITHERGL_*` environment variables. Keybindings use the Python app's combo syntax, for
 example `{"keybindings": {"toggle_ui": ["CTRL+U"], "quit": []}}`. Settings > Save writes
 them there; in the browser they are kept in `localStorage`.
+
+On a phone or tablet the web version has tabs and one docked panel instead of windows. One
+finger moves the picture and two zoom it. View > Hide Interface leaves only the picture; a tap
+brings the interface back. On iPhone and iPad, Share > Add to Home Screen opens it without
+Safari's bars. It needs a connection to load.
 
 `dithergl.json` is read from the working directory, and recordings go to `demo_recordings/`
 there. The packaged macOS app uses `~/Library/Application Support/ditherGL/dithergl.json`
@@ -157,13 +164,14 @@ frame statistics.
 ## Testing
 
 ```
-make check       # everything below except web_check, plus the wasm32 build and cargo audit
+make check       # everything below except the two web checks, plus the wasm32 build and cargo audit
 make hooks       # run `make check` before every push from this clone (skip once: --no-verify)
 make test        # cargo test --workspace: kernel, core (golden images, presets, k-means), app
 make lint        # rustfmt + clippy
 make parity      # frames vs reference images from the Python renderer (exact on Apple GPUs),
                  # plus error-diffusion scenes and glitch_canvas with references from this app
 node tools/web_check.mjs --out /tmp/w   # drive the web build in headless Chrome
+node tools/touch_check.mjs --out /tmp/t # the same with touch gestures, in the size of a phone
 ```
 
 `DITHERGL_SCRIPT=steps.json` runs scripted steps in-process: calls, screenshots,
@@ -177,6 +185,8 @@ pull request. It also renders the parity scenes with Mesa llvmpipe and compares 
 `tools/parity/reference-llvmpipe/`, so rendering regressions fail the PR. macOS and Windows
 are tested after merges, including an MCP stdio check. Parity with the original Python
 renderer (`make parity`, exact on Apple GPUs) remains a local check.
+
+The web version is published by `.github/workflows/pages.yml` after every push to main.
 
 Releases: pushing a tag like `v0.1.0` runs `.github/workflows/release.yml`. It builds Linux
 (x86_64), Windows (x86_64), macOS (universal) and web packages, each with the runtime

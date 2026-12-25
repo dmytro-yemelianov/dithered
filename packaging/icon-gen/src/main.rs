@@ -9,7 +9,7 @@
 //! - `packaging/icon/icon_<size>.png`: the icon with a small margin (Windows, Linux, web);
 //! - `packaging/icon/icon_macos_<size>.png`: the icon on Apple's grid (an 824 px tile with a
 //!   shadow on a 1024 px canvas), which the Dock expects;
-//! - `packaging/windows/dithergl.ico` and `web/favicon.png`;
+//! - `packaging/windows/dithergl.ico`, `web/favicon.png` and the Home Screen icons `web/icon-<size>.png`;
 //!
 //! and the macOS `.iconset` in `<iconset-dir>`, for `iconutil -c icns`.
 
@@ -536,6 +536,14 @@ fn main() {
     let ico: Vec<(usize, Vec<u8>)> = [16, 24, 32, 48, 64, 128, 256].map(|s| (s, png_bytes(&plain, s))).into();
     write(&root.join("packaging/windows/dithergl.ico"), &ico_bytes(&ico));
     write(&root.join("web/favicon.png"), &png_bytes(&plain, 64));
+    // iOS rounds the corners itself and shows transparency as black: a tile without a border on
+    // an opaque background of its darkest colour.
+    let [r, g, b] = lin(TILE[0]);
+    let full = Icon { margin: 0.0, shadow: false }.render(&pal);
+    let opaque: Vec<Px> = full.into_iter().map(|p| over([r, g, b, 1.0], p)).collect();
+    for size in [180, 512] {
+        write(&root.join(format!("web/icon-{size}.png")), &png_bytes(&opaque, size));
+    }
     for (pt, scale) in [16, 32, 128, 256, 512].into_iter().flat_map(|pt| [(pt, 1), (pt, 2)]) {
         let suffix = if scale == 2 { "@2x" } else { "" };
         write(&iconset.join(format!("icon_{pt}x{pt}{suffix}.png")), &png_bytes(&mac, pt * scale));

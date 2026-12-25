@@ -2,6 +2,8 @@
 //
 //   const { result, session } = await runPage({ url, width, height, angle, timeoutMs, onDone })
 // Opens `url`, waits until document.title is 'done' or 'error', returns window.__result.
+// `touch` emulates a phone's touch screen (always at pixel ratio 1: with another one Chrome
+// reports the wrong canvas size to the page).
 // `onDone(session)` runs before Chrome closes (e.g. to take a screenshot).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -15,7 +17,7 @@ export function arg(name, dflt) {
   return i > 0 ? process.argv[i + 1] : dflt;
 }
 
-export async function runPage({ url, width = 800, height = 600, angle = 'metal', timeoutMs = 60000, onDone }) {
+export async function runPage({ url, width = 800, height = 600, angle = 'metal', timeoutMs = 60000, onDone, touch = false }) {
   const angleFlags = angle === 'swiftshader'
     ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
     : ['--use-angle=metal'];
@@ -62,7 +64,8 @@ export async function runPage({ url, width = 800, height = 600, angle = 'metal',
     const session = (m, p) => send(m, p, sessionId);
     await session('Page.enable');
     await session('Runtime.enable');
-    await session('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await session('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: touch });
+    if (touch) await session('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await session('Page.navigate', { url });
     const deadline = Date.now() + timeoutMs;
     let title = '';

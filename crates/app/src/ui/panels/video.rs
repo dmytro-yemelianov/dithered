@@ -24,13 +24,15 @@ pub fn window(ctx: &egui::Context, cx: &mut Cx) {
         .collapsible(false)
         .vscroll(true)
         .frame(frame)
-        .show(ctx, |ui| {
-            video(ui, cx);
-            audio(ui, cx);
-        });
+        .show(ctx, |ui| self::ui(ui, cx));
     if !open {
         cx.st.set_open(Panel::VideoControls, false);
     }
+}
+
+pub fn ui(ui: &mut egui::Ui, cx: &mut Cx) {
+    video(ui, cx);
+    audio(ui, cx);
 }
 
 fn video(ui: &mut egui::Ui, cx: &mut Cx) {

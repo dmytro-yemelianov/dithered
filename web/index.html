@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ditherGL</title>
+<meta name="description" content="Retro dithering with CRT and VHS screen effects, in the browser.">
+<meta name="theme-color" content="#1a1a1a">
 <link rel="icon" type="image/png" href="favicon.png">
+<!-- Add to Home Screen on iPhone and iPad (and Android): opens without the browser's bars. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="ditherGL">
 <style>
-  html, body { margin: 0; height: 100%; background: #1a1a1a; overflow: hidden; }
-  canvas { display: block; width: 100%; height: 100%; outline: none; }
-  #status { position: fixed; inset: 0; display: grid; place-items: center; color: #8f8; font: 14px monospace; pointer-events: none; }
+  html, body { margin: 0; height: 100%; background: #1a1a1a; overflow: hidden; overscroll-behavior: none; }
+  /* The app handles every touch itself: no page zoom, scrolling, selection or callouts. */
+  canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; color: #8f8; font: 14px monospace; pointer-events: none; text-align: center; padding: 16px; }
 </style>
 </head>
 <body>
@@ -19,6 +27,15 @@
   // before the app started, or outside the canvas, must not replace the page.
   for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.preventDefault());
   import init, * as dithergl from "./pkg/dithergl.js";
+  // Phones take the GPU away from pages in the background; the app cannot draw without it.
+  document.getElementById("dithergl").addEventListener("webglcontextlost", () => {
+    const again = document.createElement("div");
+    again.id = "status";
+    again.textContent = "The browser stopped the graphics. Tap to restart.";
+    again.style.cssText = "pointer-events: auto; background: #1a1a1a";
+    again.addEventListener("click", () => location.reload());
+    document.body.append(again);
+  });
   await init();
   window.dithergl = dithergl;           // window.dithergl.call("get_state").then(console.log)
                                         // window.dithergl.openFile(name, uint8Array) opens a file

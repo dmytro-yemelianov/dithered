@@ -159,6 +159,11 @@ async fn sleep_frame() {
     let _ = wasm_bindgen_futures::JsFuture::from(promise).await;
 }
 
+/// Whether the page matches a CSS media query.
+fn media_matches(query: &str) -> bool {
+    web_sys::window().and_then(|w| w.match_media(query).ok().flatten()).is_some_and(|m| m.matches())
+}
+
 /// Starts the app on `<canvas id="canvas_id">`.
 #[wasm_bindgen]
 pub async fn start(canvas_id: String) -> Result<(), JsValue> {
@@ -168,7 +173,11 @@ pub async fn start(canvas_id: String) -> Result<(), JsValue> {
         .get_element_by_id(&canvas_id)
         .ok_or_else(|| JsValue::from_str(&format!("no element #{canvas_id}")))?
         .dyn_into::<web_sys::HtmlCanvasElement>()?;
-    let cfg = crate::config::Config { pixel_width: 256, pixel_height: 192, scale: 3, ..Default::default() };
+    let (touch, portrait) = (media_matches("(pointer: coarse)"), media_matches("(orientation: portrait)"));
+    // The canvas shrinks to the room it has, so on touch screens it may as well fill it.
+    let (pixel_width, pixel_height) = if touch && portrait { (192, 256) } else { (256, 192) };
+    let scale = if touch { crate::services::state::MAX_SCALE } else { 3 };
+    let cfg = crate::config::Config { pixel_width, pixel_height, scale, ..Default::default() };
     // Opened files (drag and drop, File > Open, `add_asset`) layer over the bundled assets.
     let base: Arc<dyn AssetStore> = Arc::new(EmbeddedStore { files: BUNDLED });
     let store: Arc<dyn AssetStore> = Arc::new(LayeredStore::new(base));
@@ -179,7 +188,12 @@ pub async fn start(canvas_id: String) -> Result<(), JsValue> {
             Box::new(move |cc| {
                 WAKE.with(|w| *w.borrow_mut() = Some(cc.egui_ctx.clone()));
                 let kernel = crate::build_kernel(&cfg, store.clone());
-                Ok(Box::new(crate::host::Host::new(cc, kernel, store)?))
+                let mut host = crate::host::Host::new(cc, kernel, store)?;
+                if touch {
+                    host.ui.touch = true;
+                    crate::ui::style(&cc.egui_ctx, true);
+                }
+                Ok(Box::new(host))
             }),
         )
         .await

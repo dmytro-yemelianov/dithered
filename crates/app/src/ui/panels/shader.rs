@@ -30,7 +30,7 @@ pub fn window(ctx: &egui::Context, cx: &mut Cx) {
     }
 }
 
-fn body(ui: &mut egui::Ui, cx: &mut Cx, name: &str) {
+pub fn body(ui: &mut egui::Ui, cx: &mut Cx, name: &str) {
     let shader = cx.snap.shader.clone();
     let card = shader.get("card").cloned().unwrap_or_default();
     let values = shader.get("values").cloned().unwrap_or_default();

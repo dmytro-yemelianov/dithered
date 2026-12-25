@@ -42,7 +42,7 @@ web-sys = { version = "0.3", features = [
     "HtmlElement", "HtmlMediaElement", "HtmlVideoElement", "HtmlAudioElement", "MediaError",
     "CanvasRenderingContext2d", "ContextAttributes2d", "ImageData", "Blob", "BlobPropertyBag", "Url",
     "MediaStream", "MediaRecorder", "MediaRecorderOptions", "RecordingState", "BlobEvent", "HtmlAnchorElement",
-    "HtmlInputElement", "File", "FileList", "Event", "EventTarget", "CssStyleDeclaration", "Node",
+    "HtmlInputElement", "MediaQueryList", "File", "FileList", "Event", "EventTarget", "CssStyleDeclaration", "Node",
 ] }
 
 # The GUI-subsystem binary attaches to the console of the terminal it was started from (main.rs).

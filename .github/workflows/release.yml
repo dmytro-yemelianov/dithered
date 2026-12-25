@@ -29,7 +29,7 @@ jobs:
             targets: x86_64-pc-windows-msvc
           # One universal binary for Apple silicon and Intel Macs.
           - name: macos-universal
-            os: macos-14
+            os: macos-15
             targets: aarch64-apple-darwin,x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     defaults:

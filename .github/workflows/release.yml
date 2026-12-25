@@ -117,7 +117,7 @@ jobs:
           web/build.sh
           dir="dithergl-${GITHUB_REF_NAME//\//-}-web"
           mkdir -p "dist/$dir"
-          cp -R web/index.html web/favicon.png web/pkg "dist/$dir/"
+          cp -R web/index.html web/favicon.png web/pkg LICENSE THIRD_PARTY.md "dist/$dir/"
           (cd dist && zip -qr "$dir.zip" "$dir" && rm -rf "$dir" && ls -la)
       - uses: actions/upload-artifact@v7
         with:

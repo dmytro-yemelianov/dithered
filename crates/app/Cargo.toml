@@ -1,0 +1,55 @@
+[package]
+name = "dithergl"
+description = "ditherGL: retro dithering and CRT/VHS effects (native and web)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "dithergl"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "dithergl"
+path = "src/main.rs"
+
+[dependencies]
+dither-kernel.workspace = true
+dither-core.workspace = true
+dither-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+eframe = { version = "0.33", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "tiff", "tga", "webp"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+rodio = { version = "0.23", default-features = false, features = ["playback", "vorbis", "wav", "mp3", "flac"] }
+# File > Open dialog. The xdg-portal backend talks to the desktop portal through libdbus, loaded at
+# run time (zenity as fallback), so Linux builds need no GTK or D-Bus development packages.
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "Window", "Document", "HtmlCanvasElement", "Element", "Response", "console", "Storage",
+    # Media playback, recording and file opening (crate::web::media, crate::web).
+    "HtmlElement", "HtmlMediaElement", "HtmlVideoElement", "HtmlAudioElement", "MediaError",
+    "CanvasRenderingContext2d", "ContextAttributes2d", "ImageData", "Blob", "BlobPropertyBag", "Url",
+    "MediaStream", "MediaRecorder", "MediaRecorderOptions", "RecordingState", "BlobEvent", "HtmlAnchorElement",
+    "HtmlInputElement", "File", "FileList", "Event", "EventTarget", "CssStyleDeclaration", "Node",
+] }
+
+# The GUI-subsystem binary attaches to the console of the terminal it was started from (main.rs).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console"] }
+
+# build.rs embeds the icon into dithergl.exe. A build dependency is built for the host, so it
+# cannot be limited to Windows targets; build.rs does nothing for other targets.
+[build-dependencies]
+winresource = { version = "0.1.34", default-features = false }

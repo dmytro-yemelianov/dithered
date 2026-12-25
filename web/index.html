@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ditherGL</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1a1a; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; color: #8f8; font: 14px monospace; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="dithergl"></canvas>
+<div id="status">loading…</div>
+<script type="module">
+  // Files dropped on the canvas open in the app (and File > Open picks them); one dropped
+  // before the app started, or outside the canvas, must not replace the page.
+  for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.preventDefault());
+  import init, * as dithergl from "./pkg/dithergl.js";
+  await init();
+  window.dithergl = dithergl;           // window.dithergl.call("get_state").then(console.log)
+                                        // window.dithergl.openFile(name, uint8Array) opens a file
+  try {
+    await dithergl.start("dithergl");
+    document.getElementById("status").remove();
+  } catch (e) {
+    document.getElementById("status").textContent = "Failed to start: " + e;
+    throw e;
+  }
+</script>
+</body>
+</html>

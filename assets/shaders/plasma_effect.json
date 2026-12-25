@@ -1,0 +1,59 @@
+{
+  "name": "Plasma Effect",
+  "description": "Dynamic plasma effect created with multiple sine wave interference patterns",
+  "controls": [
+    { "uniform": "u_scale", "label": "Pattern Scale", "type": "float", "min": 2.0, "max": 30.0, "default": 10.0 },
+    { "uniform": "u_speed", "label": "Animation Speed", "type": "float", "min": 0.1, "max": 5.0, "default": 1.0 },
+    { "uniform": "u_speed_x", "label": "X Wave Speed", "type": "float", "min": 0.1, "max": 3.0, "default": 1.0 },
+    { "uniform": "u_speed_y", "label": "Y Wave Speed", "type": "float", "min": 0.1, "max": 3.0, "default": 1.2 },
+    { "uniform": "u_speed_diag", "label": "Diagonal Speed", "type": "float", "min": 0.1, "max": 3.0, "default": 0.8 },
+    { "uniform": "u_speed_radial", "label": "Radial Speed", "type": "float", "min": 0.1, "max": 3.0, "default": 1.5 },
+    { "uniform": "u_color_speed", "label": "Color Cycle Speed", "type": "float", "min": 0.1, "max": 5.0, "default": 1.0 },
+    { "uniform": "u_brightness", "label": "Brightness", "type": "float", "min": 0.1, "max": 2.0, "default": 1.0 },
+    { "uniform": "u_input_mix", "label": "Input Mix", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0 }
+  ],
+  "presets": {
+    "default": {
+      "name": "Standard Plasma",
+      "description": "Classic plasma effect",
+      "parameters": {
+        "u_scale": 10.0,
+        "u_speed": 1.0,
+        "u_speed_x": 1.0,
+        "u_speed_y": 1.2,
+        "u_speed_diag": 0.8,
+        "u_speed_radial": 1.5,
+        "u_color_speed": 1.0,
+        "u_brightness": 1.0
+      }
+    },
+    "fine": {
+      "name": "Fine Detail",
+      "description": "High detail plasma with fine patterns",
+      "parameters": {
+        "u_scale": 20.0,
+        "u_speed": 0.8,
+        "u_speed_x": 0.7,
+        "u_speed_y": 0.9,
+        "u_speed_diag": 0.6,
+        "u_speed_radial": 1.2,
+        "u_color_speed": 1.5,
+        "u_brightness": 1.1
+      }
+    },
+    "chaotic": {
+      "name": "Chaotic Plasma",
+      "description": "Fast, chaotic plasma movement",
+      "parameters": {
+        "u_scale": 15.0,
+        "u_speed": 3.0,
+        "u_speed_x": 2.5,
+        "u_speed_y": 2.8,
+        "u_speed_diag": 2.2,
+        "u_speed_radial": 3.0,
+        "u_color_speed": 2.5,
+        "u_brightness": 1.3
+      }
+    }
+  }
+}

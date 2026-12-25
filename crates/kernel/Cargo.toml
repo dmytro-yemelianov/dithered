@@ -1,0 +1,12 @@
+[package]
+name = "dither-kernel"
+description = "ditherGL microkernel: services, synchronous messages, events (pulses), jobs and a supervisor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+log.workspace = true

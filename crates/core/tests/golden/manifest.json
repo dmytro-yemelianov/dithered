@@ -1,0 +1,142 @@
+[
+  {
+    "file": "golden/quote_c64_short.png",
+    "size": [256, 24],
+    "kind": "quote",
+    "text": "PIXELS TELL STORIES",
+    "palette": "famous_c64",
+    "palette_mode": 0,
+    "pixel_width": 256,
+    "gradient_top_idx": 15,
+    "gradient_bottom_idx": 8,
+    "scroll_offset": 0,
+    "wordart": {}
+  },
+  {
+    "file": "golden/quote_green4_cyrillic.png",
+    "size": [256, 24],
+    "kind": "quote",
+    "text": "Пікселі розказують історії",
+    "palette": "grade_green4",
+    "palette_mode": 1,
+    "pixel_width": 256,
+    "gradient_top_idx": 15,
+    "gradient_bottom_idx": 8,
+    "scroll_offset": 0,
+    "wordart": {}
+  },
+  {
+    "file": "golden/quote_pink4_scroll40.png",
+    "size": [256, 24],
+    "kind": "quote",
+    "text": "Куплю генератор, щоб зарядити павербанк для зарядки ліхтарика",
+    "palette": "grade_pink4",
+    "palette_mode": 1,
+    "pixel_width": 256,
+    "gradient_top_idx": 15,
+    "gradient_bottom_idx": 8,
+    "scroll_offset": 40,
+    "wordart": {}
+  },
+  {
+    "file": "golden/quote_amber2_wordart.png",
+    "size": [192, 24],
+    "kind": "quote",
+    "text": "DITHER DREAMS",
+    "palette": "grade_amber2",
+    "palette_mode": 1,
+    "pixel_width": 192,
+    "gradient_top_idx": 15,
+    "gradient_bottom_idx": 8,
+    "scroll_offset": 0,
+    "wordart": {
+      "shadow_enabled": true,
+      "shadow_dx": 1,
+      "shadow_dy": 1,
+      "shadow_color_idx": 0,
+      "extrude_enabled": true,
+      "extrude_depth": 2,
+      "extrude_dx": 1,
+      "extrude_dy": 0,
+      "extrude_color_idx": 8,
+      "glow_enabled": true,
+      "glow_radius": 1,
+      "glow_color_idx": 5
+    }
+  },
+  {
+    "file": "golden/menu_default_256x192_phase1.png",
+    "size": [256, 192],
+    "kind": "menu",
+    "items": [
+      "RESUME",
+      "LOAD GAME",
+      "SAVE GAME",
+      "OPTIONS",
+      "QUIT TO DESKTOP"
+    ],
+    "selected_index": 1,
+    "palette": "famous_c64",
+    "palette_mode": 0,
+    "pixel_width": 256,
+    "pixel_height": 192,
+    "blink_phase": 1,
+    "inline_options": {},
+    "ascii_lines": [],
+    "line_gap": 8,
+    "selected_blink_mode": "invert",
+    "gradient_enabled": false
+  },
+  {
+    "file": "golden/menu_default_256x192_phase0.png",
+    "size": [256, 192],
+    "kind": "menu",
+    "items": [
+      "RESUME",
+      "LOAD GAME",
+      "SAVE GAME",
+      "OPTIONS",
+      "QUIT TO DESKTOP"
+    ],
+    "selected_index": 1,
+    "palette": "famous_c64",
+    "palette_mode": 0,
+    "pixel_width": 256,
+    "pixel_height": 192,
+    "blink_phase": 0,
+    "inline_options": {},
+    "ascii_lines": [],
+    "line_gap": 8,
+    "selected_blink_mode": "invert",
+    "gradient_enabled": false
+  },
+  {
+    "file": "golden/menu_inline_header_192x256.png",
+    "size": [192, 256],
+    "kind": "menu",
+    "items": [
+      "ШРИФТ ПІДПИСУ",
+      "КОЛІР ЧОРНИЛ",
+      "ФОРМА ПЕЧАТКИ",
+      "НАЗАД"
+    ],
+    "selected_index": 1,
+    "palette": "grade_green4",
+    "palette_mode": 1,
+    "pixel_width": 192,
+    "pixel_height": 256,
+    "blink_phase": 1,
+    "inline_options": {
+      "КОЛІР ЧОРНИЛ": "СИНІЙ",
+      "ФОРМА ПЕЧАТКИ": "КРУГЛА"
+    },
+    "ascii_lines": [
+      "==============================",
+      "            PYXEL             ",
+      "=============================="
+    ],
+    "line_gap": 8,
+    "selected_blink_mode": "invert",
+    "gradient_enabled": true
+  }
+]

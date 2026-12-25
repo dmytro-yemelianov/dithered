@@ -1,0 +1,13 @@
+[package]
+name = "dither-render"
+description = "ditherGL render pipeline (glow: OpenGL 3.3 / WebGL2 / GLES 3)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dither-core.workspace = true
+glow.workspace = true
+log.workspace = true

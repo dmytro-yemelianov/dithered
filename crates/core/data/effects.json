@@ -1,0 +1,433 @@
+{
+ "afterglow": {
+  "shader_includes": [
+   "effects/frame_ghosting.glsl"
+  ],
+  "uniforms": {
+   "u_enable_afterglow": {
+    "type": "bool",
+    "default": false,
+    "label": "Afterglow"
+   },
+   "u_afterglow_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.7,
+    "label": "Afterglow Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "bloom_glow": {
+  "shader_includes": [
+   "effects/bloom_glow.glsl"
+  ],
+  "uniforms": {
+   "u_enable_bloom_glow": {
+    "type": "bool",
+    "default": false,
+    "label": "Bloom/Glow"
+   },
+   "u_bloom_glow_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 0.8,
+    "label": "Bloom Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "chromatic_aberration": {
+  "shader_includes": [
+   "effects/chromatic_aberration.glsl"
+  ],
+  "uniforms": {
+   "u_chromatic_aberration_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 3.0,
+    "default": 1.0,
+    "label": "Chromatic Aberration Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "color_bleeding": {
+  "shader_includes": [
+   "effects/color_bleeding.glsl"
+  ],
+  "uniforms": {
+   "u_enable_color_bleeding": {
+    "type": "bool",
+    "default": false,
+    "label": "Color Bleeding"
+   },
+   "u_color_bleeding_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.5,
+    "label": "Bleeding Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "dropout_lines": {
+  "shader_includes": [
+   "effects/dropout_lines.glsl"
+  ],
+  "uniforms": {
+   "u_enable_dropout_lines": {
+    "type": "bool",
+    "default": false,
+    "label": "Dropout Lines"
+   },
+   "u_dropout_lines_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.3,
+    "label": "Dropout Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "frame_ghosting": {
+  "shader_includes": [
+   "effects/frame_ghosting.glsl"
+  ],
+  "uniforms": {
+   "u_enable_frame_ghosting": {
+    "type": "bool",
+    "default": false,
+    "label": "Frame Ghosting"
+   },
+   "u_frame_ghosting_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 0.7,
+    "label": "Ghosting Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "glass": {
+  "shader_includes": [
+   "effects/magnetic_distortion.glsl"
+  ],
+  "uniforms": {
+   "u_enable_glass": {
+    "type": "bool",
+    "default": false,
+    "label": "Glass Effect"
+   },
+   "u_glass_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.4,
+    "label": "Glass Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "interlacing": {
+  "shader_includes": [
+   "effects/interlacing.glsl"
+  ],
+  "uniforms": {
+   "u_enable_interlacing": {
+    "type": "bool",
+    "default": false,
+    "label": "Interlacing"
+   },
+   "u_interlacing_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.6,
+    "label": "Interlace Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "noise": {
+  "shader_includes": [
+   "effects/film_grain.glsl",
+   "effects/signal_distortion.glsl",
+   "effects/tv_noise.glsl"
+  ],
+  "uniforms": {
+   "u_enable_noise": {
+    "type": "bool",
+    "default": false,
+    "label": "Video Noise"
+   },
+   "u_noise_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.5,
+    "label": "Noise Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "pillow": {
+  "shader_includes": [
+   "effects/magnetic_distortion.glsl"
+  ],
+  "uniforms": {
+   "u_enable_pillow": {
+    "type": "bool",
+    "default": false,
+    "label": "Pillow Distortion"
+   },
+   "u_pillow_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.2,
+    "label": "Pillow Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "rf_interference": {
+  "shader_includes": [
+   "effects/rf_interference.glsl"
+  ],
+  "uniforms": {
+   "u_enable_rf_interference": {
+    "type": "bool",
+    "default": false,
+    "label": "RF Interference"
+   },
+   "u_rf_interference_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 0.6,
+    "label": "RF Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "rolling_bars": {
+  "shader_includes": [
+   "effects/rolling_bars.glsl"
+  ],
+  "uniforms": {
+   "u_enable_rolling_bars": {
+    "type": "bool",
+    "default": false,
+    "label": "Rolling Bars"
+   },
+   "u_rolling_bars_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 0.8,
+    "label": "Bars Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "screen_burnin": {
+  "shader_includes": [
+   "effects/screen_burnin.glsl"
+  ],
+  "uniforms": {
+   "u_enable_screen_burnin": {
+    "type": "bool",
+    "default": false,
+    "label": "Screen Burn-in"
+   },
+   "u_screen_burnin_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.4,
+    "label": "Burn-in Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "screen_flicker": {
+  "shader_includes": [
+   "effects/screen_flicker.glsl"
+  ],
+  "uniforms": {
+   "u_enable_screen_flicker": {
+    "type": "bool",
+    "default": false,
+    "label": "Screen Flicker"
+   },
+   "u_screen_flicker_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 0.5,
+    "label": "Flicker Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "vhs_tracking": {
+  "shader_includes": [
+   "effects/vhs_tracking.glsl"
+  ],
+  "uniforms": {
+   "u_enable_vhs_tracking": {
+    "type": "bool",
+    "default": false,
+    "label": "VHS Tracking"
+   },
+   "u_vhs_tracking_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 1.0,
+    "label": "Tracking Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "vignette": {
+  "shader_includes": [
+   "effects/magnetic_distortion.glsl"
+  ],
+  "uniforms": {
+   "u_enable_vignette": {
+    "type": "bool",
+    "default": false,
+    "label": "Vignette"
+   },
+   "u_vignette_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 3.0,
+    "default": 1.5,
+    "label": "Vignette Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "scanlines": {
+  "shader_includes": [],
+  "uniforms": {
+   "u_enable_scanlines": {
+    "type": "bool",
+    "default": false,
+    "label": "Scanlines"
+   },
+   "u_scanlines_mode": {
+    "type": "int",
+    "min": 0,
+    "max": 2,
+    "default": 0,
+    "label": "Scanlines Mode"
+   },
+   "u_scanline_intensity": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.3,
+    "label": "Scanline Intensity"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "wiggling": {
+  "shader_includes": [],
+  "uniforms": {
+   "u_enable_wiggling": {
+    "type": "bool",
+    "default": false,
+    "label": "Analog Wiggling"
+   },
+   "u_wiggling_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 0.8,
+    "label": "Wiggle Strength"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "pixel_separation": {
+  "shader_includes": [],
+  "uniforms": {
+   "u_enable_pixel_separation": {
+    "type": "bool",
+    "default": false,
+    "label": "Pixel Separation"
+   },
+   "u_pixel_separation_mode": {
+    "type": "int",
+    "min": 0,
+    "max": 6,
+    "default": 0,
+    "label": "Separation Mode"
+   },
+   "u_pixel_separation_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.3,
+    "label": "Separation Strength"
+   },
+   "u_matrix_spacing": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.5,
+    "default": 0.1,
+    "label": "Matrix Spacing"
+   },
+   "u_matrix_inner_square_enabled": {
+    "type": "bool",
+    "default": true,
+    "label": "Matrix Inner Square"
+   },
+   "u_matrix_inner_square_size": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.7,
+    "label": "Inner Square Size"
+   },
+   "u_matrix_background_color": {
+    "type": "color",
+    "default": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "label": "Matrix Background"
+   }
+  },
+  "render_pass": "screen"
+ },
+ "analog": {
+  "shader_includes": [],
+  "uniforms": {
+   "u_enable_analog": {
+    "type": "bool",
+    "default": false,
+    "label": "Analog Artifacts"
+   },
+   "u_analog_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "default": 1.0,
+    "label": "Analog Strength"
+   }
+  },
+  "render_pass": "screen"
+ }
+}

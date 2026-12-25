@@ -1,0 +1,46 @@
+{
+  "name": "Basic Shader",
+  "description": "Simple radial gradient shader for testing and basic effects. Demonstrates smooth color transitions and input blending.",
+  "parameters": {
+    "time": {
+      "name": "Time",
+      "description": "Animation time (automatically provided by system)",
+      "type": "auto_float",
+      "category": "system"
+    },
+    "resolution": {
+      "name": "Resolution",
+      "description": "Screen resolution (automatically provided by system)",
+      "type": "auto_vec2",
+      "category": "system"
+    }
+  },
+  "controls": [
+    { "uniform": "u_input_mix", "label": "Input Mix", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0 }
+  ],
+  "categories": {
+    "system": {
+      "name": "System Parameters",
+      "description": "Automatically provided system uniforms"
+    }
+  },
+  "presets": {
+    "default": {
+      "name": "Default Gradient",
+      "description": "Standard red-to-blue radial gradient",
+      "note": "This shader uses no custom parameters"
+    }
+  },
+  "features": [
+    "Radial gradient from red center to blue edges",
+    "Smooth color transitions using mix() and smoothstep()",
+    "Optimized with built-in functions",
+    "No custom parameters - pure algorithmic effect"
+  ],
+  "use_cases": [
+    "Testing shader loading system",
+    "Simple background effects",
+    "Learning shader basics",
+    "Performance baseline testing"
+  ]
+}

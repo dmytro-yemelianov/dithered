@@ -1,0 +1,257 @@
+[
+  {
+    "kind": "menu",
+    "file": "extra_menu_wordart_text_256x192.png",
+    "palette": "famous_pico8",
+    "items": [
+      "RESUME",
+      "LOAD GAME",
+      "SAVE GAME",
+      "OPTIONS",
+      "QUIT TO DESKTOP"
+    ],
+    "selected_index": 3,
+    "pixel_width": 256,
+    "pixel_height": 192,
+    "blink_phase": 1,
+    "selected_blink_mode": "text",
+    "gradient_enabled": false,
+    "line_gap": 8,
+    "ascii_lines": [],
+    "wordart": {
+      "shadow_enabled": true,
+      "shadow_dx": -1,
+      "shadow_dy": 2,
+      "shadow_color_idx": 3,
+      "extrude_enabled": true,
+      "extrude_depth": 2,
+      "extrude_dx": 1,
+      "extrude_dy": 1,
+      "extrude_color_idx": 6,
+      "glow_enabled": true,
+      "glow_radius": 1,
+      "glow_color_idx": 9
+    }
+  },
+  {
+    "kind": "menu",
+    "file": "extra_menu_wrap_off_256x192.png",
+    "palette": "grade_cyan4",
+    "items": [
+      "НАЛАШТУВАННЯ БОЙОВОГО ШІТПОСТИНГУ",
+      "a-very-long-hyphenated-label-that-wraps around",
+      "SHORT",
+      "tab\tlabel here and more words to wrap",
+      "superlongwordwithoutanybreakopportunity!"
+    ],
+    "selected_index": 1,
+    "pixel_width": 256,
+    "pixel_height": 192,
+    "blink_phase": 1,
+    "selected_blink_mode": "off",
+    "gradient_enabled": true,
+    "line_gap": 3,
+    "ascii_lines": [],
+    "wordart": {}
+  },
+  {
+    "kind": "menu",
+    "file": "extra_menu_header_900x300.png",
+    "palette": "famous_c64",
+    "items": [
+      "RESUME",
+      "LOAD GAME",
+      "SAVE GAME",
+      "OPTIONS",
+      "QUIT TO DESKTOP"
+    ],
+    "selected_index": 4,
+    "pixel_width": 900,
+    "pixel_height": 300,
+    "blink_phase": 0,
+    "selected_blink_mode": "invert",
+    "gradient_enabled": false,
+    "line_gap": 12,
+    "ascii_lines": [
+      " ______   ____  _______ _     ",
+      "|  _ \\ \\ / /\\ \\/ / ____| |    ",
+      "| |_) \\ V /  \\  /|  _| | |    ",
+      "|  __/ | |   /  \\| |___| |___ ",
+      "|_|    |_|  /_/\\_\\_____|_____|"
+    ],
+    "wordart": {
+      "glow_enabled": true,
+      "glow_radius": 2,
+      "glow_color_idx": 2
+    }
+  },
+  {
+    "kind": "menu",
+    "file": "extra_menu_adaptive4_noselect_200x120.png",
+    "palette": "adaptive4",
+    "palette_colors": [
+      [
+        0.10000000149011612,
+        0.20000000298023224,
+        0.30000001192092896
+      ],
+      [
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.8999999761581421,
+        0.10000000149011612,
+        0.4000000059604645
+      ],
+      [
+        1.0,
+        1.0,
+        0.800000011920929
+      ]
+    ],
+    "items": [
+      "ONE",
+      "TWO",
+      "",
+      "FOUR"
+    ],
+    "selected_index": 99,
+    "pixel_width": 200,
+    "pixel_height": 120,
+    "blink_phase": 1,
+    "selected_blink_mode": "invert",
+    "gradient_enabled": true,
+    "line_gap": 0,
+    "ascii_lines": [],
+    "wordart": {}
+  },
+  {
+    "kind": "leaf",
+    "file": "extra_leaf_page2_256x192.png",
+    "palette": "grade_amber4",
+    "text": "╔═══════════════════════════════════╗\n║     МІЖНАРОДНИЙ ДЕНЬ ШУЛЬГ        ║\n╚═══════════════════════════════════╝\n\n13 серпня • З 1992 року\n10-13% населення світу\n\n    ╱╲      ╱╲\n   ╱  ╲ ←  ╱  ╲\n  ╱ LEFT╲ ╱RIGHT╲\n ╱______╲╱______╲\n\nВІДОМІ ШУЛЬГИ:\n\nНАУКА ТА МИСТЕЦТВО:\n• Леонардо да Вінчі\n• Альберт Ейнштейн\n• Мікеланджело\n• Пабло Пікассо\n• Людвіг ван Бетховен\n\nПОЛІТИКА:\n• Юлій Цезар\n• Наполеон Бонапарт\n• Вінстон Черчилль\n• Барак Обама\n\nСПОРТ:\n• Пеле\n• Дієго Марадона\n• Ліонель Мессі\n• Рафаель Надаль\n\nУКРАЇНСЬКІ ТРАДИЦІЇ:\n• В Україні використовують слово \"шульга\"\n• Походить від давньоукраїнського \"шуйця\"\n• \"Шульгувати\" - робити лівою рукою\n• Народні прислів'я про шульг\n\nЦІКАВІ ФАКТИ:\n• Шульги креативніші в мистецтві\n• Переваги в спорті (бокс, фехтування)\n• Особливості мозкової діяльності\n• День заснував Клуб Шульг (Lefthanders International)",
+    "scroll": 15,
+    "leaf_line_gap": 2,
+    "line_gap": 8,
+    "pixel_width": 256,
+    "pixel_height": 192,
+    "gradient_enabled": false,
+    "wordart": {}
+  },
+  {
+    "kind": "leaf",
+    "file": "extra_leaf_end_wordart_256x240.png",
+    "palette": "famous_c64",
+    "text": "╔═══════════════════════════════════╗\n║     МІЖНАРОДНИЙ ДЕНЬ ШУЛЬГ        ║\n╚═══════════════════════════════════╝\n\n13 серпня • З 1992 року\n10-13% населення світу\n\n    ╱╲      ╱╲\n   ╱  ╲ ←  ╱  ╲\n  ╱ LEFT╲ ╱RIGHT╲\n ╱______╲╱______╲\n\nВІДОМІ ШУЛЬГИ:\n\nНАУКА ТА МИСТЕЦТВО:\n• Леонардо да Вінчі\n• Альберт Ейнштейн\n• Мікеланджело\n• Пабло Пікассо\n• Людвіг ван Бетховен\n\nПОЛІТИКА:\n• Юлій Цезар\n• Наполеон Бонапарт\n• Вінстон Черчилль\n• Барак Обама\n\nСПОРТ:\n• Пеле\n• Дієго Марадона\n• Ліонель Мессі\n• Рафаель Надаль\n\nУКРАЇНСЬКІ ТРАДИЦІЇ:\n• В Україні використовують слово \"шульга\"\n• Походить від давньоукраїнського \"шуйця\"\n• \"Шульгувати\" - робити лівою рукою\n• Народні прислів'я про шульг\n\nЦІКАВІ ФАКТИ:\n• Шульги креативніші в мистецтві\n• Переваги в спорті (бокс, фехтування)\n• Особливості мозкової діяльності\n• День заснував Клуб Шульг (Lefthanders International)",
+    "scroll": 1000,
+    "leaf_line_gap": 0,
+    "line_gap": 4,
+    "pixel_width": 256,
+    "pixel_height": 240,
+    "gradient_enabled": true,
+    "wordart": {
+      "shadow_enabled": true,
+      "shadow_dx": 1,
+      "shadow_dy": 1,
+      "shadow_color_idx": 0
+    }
+  },
+  {
+    "kind": "leaf",
+    "file": "extra_leaf_short_192x256.png",
+    "palette": "grade_green4",
+    "text": "╔════ TITLE ════╗\n║ centred ║\n╚══╝\n\n\tTabbed paragraph that is long enough to wrap twice over.",
+    "scroll": 0,
+    "leaf_line_gap": 2,
+    "line_gap": 8,
+    "pixel_width": 192,
+    "pixel_height": 256,
+    "gradient_enabled": false,
+    "wordart": {}
+  },
+  {
+    "kind": "quote",
+    "file": "extra_quote_adaptive4_wordart_200.png",
+    "palette": "adaptive4",
+    "palette_colors": [
+      [
+        0.10000000149011612,
+        0.20000000298023224,
+        0.30000001192092896
+      ],
+      [
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.8999999761581421,
+        0.10000000149011612,
+        0.4000000059604645
+      ],
+      [
+        1.0,
+        1.0,
+        0.800000011920929
+      ]
+    ],
+    "text": "Відремонтувати країну складніше, ніж Windows",
+    "pixel_width": 200,
+    "scroll_offset": 33,
+    "gradient_top_idx": 15,
+    "gradient_bottom_idx": 2,
+    "wordart": {
+      "shadow_enabled": true,
+      "shadow_dx": -2,
+      "shadow_dy": 0,
+      "shadow_color_idx": 1,
+      "extrude_enabled": true,
+      "extrude_depth": 3,
+      "extrude_dx": -1,
+      "extrude_dy": -1,
+      "extrude_color_idx": 2,
+      "glow_enabled": true,
+      "glow_radius": 2,
+      "glow_color_idx": 7
+    }
+  },
+  {
+    "kind": "quote",
+    "file": "extra_quote_missing_glyphs_256.png",
+    "palette": "famous_c64",
+    "text": "PIXEL’S … 🎮️ ЪЫ—OK",
+    "pixel_width": 256,
+    "scroll_offset": 0,
+    "gradient_top_idx": 14,
+    "gradient_bottom_idx": 7,
+    "wordart": {}
+  },
+  {
+    "kind": "quote",
+    "file": "extra_quote_narrow_12.png",
+    "palette": "grade_white2",
+    "text": "NARROW",
+    "pixel_width": 12,
+    "scroll_offset": 5,
+    "gradient_top_idx": -3,
+    "gradient_bottom_idx": 40,
+    "wordart": {}
+  },
+  {
+    "kind": "menu_system",
+    "file": "extra_menu_inline_options_192x256.png",
+    "palette": "grade_green4",
+    "pixel_width": 192,
+    "pixel_height": 256,
+    "set_index": 1,
+    "path": [
+      "НАЛАШТУВАННЯ ПЕЧАТОК"
+    ],
+    "option_cycles": {
+      "КОЛІР ЧОРНИЛ": 1
+    },
+    "selected_index": 1
+  }
+]

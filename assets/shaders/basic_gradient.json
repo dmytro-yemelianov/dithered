@@ -1,0 +1,42 @@
+{
+  "name": "Basic Gradient",
+  "description": "A simple time-based color gradient that cycles through RGB values",
+  "controls": [
+    { "uniform": "u_speed", "label": "Animation Speed", "type": "float", "min": 0.1, "max": 5.0, "default": 1.0 },
+    { "uniform": "u_frequency_x", "label": "X Frequency", "type": "float", "min": 1.0, "max": 10.0, "default": 3.14159 },
+    { "uniform": "u_frequency_y", "label": "Y Frequency", "type": "float", "min": 1.0, "max": 10.0, "default": 3.14159 },
+    { "uniform": "u_brightness", "label": "Brightness", "type": "float", "min": 0.1, "max": 2.0, "default": 1.0 }
+  ],
+  "presets": {
+    "default": {
+      "name": "Standard Gradient",
+      "description": "Default gradient settings",
+      "parameters": {
+        "u_speed": 1.0,
+        "u_frequency_x": 3.14159,
+        "u_frequency_y": 3.14159,
+        "u_brightness": 1.0
+      }
+    },
+    "fast": {
+      "name": "Fast Cycle",
+      "description": "Quick color cycling",
+      "parameters": {
+        "u_speed": 3.0,
+        "u_frequency_x": 5.0,
+        "u_frequency_y": 5.0,
+        "u_brightness": 1.2
+      }
+    },
+    "slow": {
+      "name": "Slow Wave",
+      "description": "Slow, gentle color waves",
+      "parameters": {
+        "u_speed": 0.3,
+        "u_frequency_x": 2.0,
+        "u_frequency_y": 2.0,
+        "u_brightness": 0.8
+      }
+    }
+  }
+}

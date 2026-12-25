@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Default Menu",
+    "description": "Default overlay menu set from module",
+    "language": "en",
+    "author": "Module",
+    "version": "1.0",
+    "items": [
+      "RESUME",
+      "LOAD GAME",
+      "SAVE GAME",
+      "OPTIONS",
+      "QUIT TO DESKTOP"
+    ],
+    "submenus": {},
+    "options": {},
+    "filename": "Default Menu"
+  },
+  {
+    "name": "Demo Minimal Menu",
+    "description": "Simple demo menu from a module",
+    "language": "en",
+    "author": "Module",
+    "version": "1.0",
+    "items": [
+      "RESUME",
+      "OPTIONS",
+      "BACK"
+    ],
+    "submenus": {
+      "OPTIONS": [
+        "GRAPHICS",
+        "AUDIO",
+        "BACK"
+      ]
+    },
+    "options": {},
+    "filename": "Demo Minimal Menu"
+  }
+]

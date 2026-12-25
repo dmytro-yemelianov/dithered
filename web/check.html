@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>check</title>
+<style>html,body{margin:0;height:100%;background:#1a1a1a;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head>
+<body>
+<canvas id="dithergl"></canvas>
+<script type="module">
+  // Automation page for tools/web_check.mjs: starts the app, runs the steps given in
+  // ?steps=<json> through window.dithergl.call, stores results in window.__result, then sets
+  // document.title to 'done' (or 'error').
+  import init, * as dithergl from "./pkg/dithergl.js";
+  const out = { ok: false, steps: [] };
+  window.__result = out;
+  try {
+    await init();
+    window.dithergl = dithergl;
+    await dithergl.start("dithergl");
+    const steps = JSON.parse(new URLSearchParams(location.search).get("steps") || "[]");
+    for (const s of steps) {
+      if (s.wait) { await new Promise(r => setTimeout(r, s.wait)); continue; }
+      try { out.steps.push({ call: s.call, result: await dithergl.call(s.call, s.params || {}) }); }
+      catch (e) { out.steps.push({ call: s.call, error: e }); }
+    }
+    out.ok = true;
+    document.title = "done";
+  } catch (e) {
+    out.error = String(e && (e.stack || e.message) || e);
+    document.title = "error";
+  }
+</script>
+</body>
+</html>

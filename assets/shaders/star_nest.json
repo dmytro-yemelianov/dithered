@@ -1,0 +1,64 @@
+{
+  "name": "Star Nest",
+  "description": "Volumetric fractal star field with rotation controls and input blending.",
+  "controls": [
+    { "uniform": "u_iterations", "label": "Iterations", "type": "int", "min": 1, "max": 64, "default": 17 },
+    { "uniform": "u_formuparam", "label": "Formula Param", "type": "float", "min": 0.1, "max": 1.0, "default": 0.53 },
+    { "uniform": "u_volsteps", "label": "Volume Steps", "type": "int", "min": 1, "max": 128, "default": 20 },
+    { "uniform": "u_stepsize", "label": "Step Size", "type": "float", "min": 0.01, "max": 0.5, "default": 0.1 },
+    { "uniform": "u_zoom", "label": "Zoom", "type": "float", "min": 0.2, "max": 2.0, "default": 0.8 },
+    { "uniform": "u_tile", "label": "Tile", "type": "float", "min": 0.2, "max": 2.0, "default": 0.85 },
+    { "uniform": "u_speed", "label": "Speed", "type": "float", "min": 0.001, "max": 0.1, "default": 0.01 },
+    { "uniform": "u_brightness", "label": "Brightness", "type": "float", "min": 0.0005, "max": 0.01, "default": 0.0015 },
+    { "uniform": "u_darkmatter", "label": "Dark Matter", "type": "float", "min": 0.0, "max": 1.0, "default": 0.3 },
+    { "uniform": "u_distfading", "label": "Distance Fading", "type": "float", "min": 0.1, "max": 1.0, "default": 0.73 },
+    { "uniform": "u_saturation", "label": "Saturation", "type": "float", "min": 0.0, "max": 1.0, "default": 0.85 },
+    { "uniform": "u_rot_x", "label": "Rotate X", "type": "float", "min": 0.0, "max": 2.0, "default": 0.0 },
+    { "uniform": "u_rot_y", "label": "Rotate Y", "type": "float", "min": 0.0, "max": 2.0, "default": 0.0 },
+    { "uniform": "u_input_mix", "label": "Input Mix", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0 }
+  ],
+  "presets": {
+    "default": {
+      "name": "Default",
+      "description": "Original parameters",
+      "parameters": {
+        "u_iterations": 17,
+        "u_formuparam": 0.53,
+        "u_volsteps": 20,
+        "u_stepsize": 0.1,
+        "u_zoom": 0.8,
+        "u_tile": 0.85,
+        "u_speed": 0.01,
+        "u_brightness": 0.0015,
+        "u_darkmatter": 0.3,
+        "u_distfading": 0.73,
+        "u_saturation": 0.85,
+        "u_rot_x": 0.0,
+        "u_rot_y": 0.0,
+        "u_input_mix": 0.0
+      }
+    },
+    "slow_zoom": {
+      "name": "Slow Zoom",
+      "description": "Slower movement and higher saturation",
+      "parameters": {
+        "u_iterations": 20,
+        "u_formuparam": 0.55,
+        "u_volsteps": 24,
+        "u_stepsize": 0.09,
+        "u_zoom": 0.9,
+        "u_tile": 0.85,
+        "u_speed": 0.006,
+        "u_brightness": 0.0016,
+        "u_darkmatter": 0.28,
+        "u_distfading": 0.75,
+        "u_saturation": 0.95,
+        "u_rot_x": 0.2,
+        "u_rot_y": 0.1,
+        "u_input_mix": 0.0
+      }
+    }
+  }
+}
+
+

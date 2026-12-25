@@ -1,0 +1,14 @@
+# Generates the app icon files (run packaging/make-icons.sh). Not a member of the main
+# workspace, so its dependency stays out of the app's build and Cargo.lock.
+[package]
+name = "icon-gen"
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+
+[workspace]
+
+[dependencies]
+png = "0.18"

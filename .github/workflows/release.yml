@@ -1,0 +1,143 @@
+name: Release
+
+# Pushing a tag like v0.1.0 builds every package and publishes a GitHub release.
+# Running it by hand, or a pull request that changes this file, builds the same packages
+# as artifacts without publishing.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/release.yml", "packaging/**"]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.88"
+
+jobs:
+  desktop:
+    name: Package ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-22.04
+            targets: x86_64-unknown-linux-gnu
+          - name: windows-x86_64
+            os: windows-latest
+            targets: x86_64-pc-windows-msvc
+          # One universal binary for Apple silicon and Intel Macs.
+          - name: macos-universal
+            os: macos-14
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: System libraries (windowing, GL, audio)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev \
+            libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: ${{ matrix.targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+      - name: Build
+        run: |
+          for t in ${TARGETS//,/ }; do
+            cargo build --release --locked -p dithergl --target "$t"
+          done
+        env:
+          TARGETS: ${{ matrix.targets }}
+      - name: Package
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          dir="dithergl-${GITHUB_REF_NAME//\//-}-$NAME"
+          mkdir -p "dist/$dir"
+          cp README.md "dist/$dir/"
+          # The runtime assets go next to the binary (packaging/copy-assets.sh lists what is
+          # left out); on macOS, inside the app bundle. build.rs gave dithergl.exe its icon.
+          case "$NAME" in
+            windows-*)
+              cp target/x86_64-pc-windows-msvc/release/dithergl.exe "dist/$dir/"
+              bash packaging/copy-assets.sh "dist/$dir/assets" ;;
+            macos-*)
+              lipo -create -output target/dithergl-universal \
+                target/aarch64-apple-darwin/release/dithergl target/x86_64-apple-darwin/release/dithergl
+              # ditherGL.app, signed ad hoc; a tag v1.2.3 sets the bundle version.
+              app=(target/dithergl-universal "dist/$dir")
+              if [[ "$GITHUB_REF_TYPE" == tag ]]; then app+=("${GITHUB_REF_NAME#v}"); fi
+              bash packaging/macos/make-app.sh "${app[@]}" ;;
+            *)
+              cp target/x86_64-unknown-linux-gnu/release/dithergl "dist/$dir/"
+              bash packaging/copy-assets.sh "dist/$dir/assets" ;;
+          esac
+          cd dist
+          case "$NAME" in
+            windows-*) 7z a -tzip "$dir.zip" "$dir" > /dev/null ;;
+            # ditto zips the bundle the way Finder does, keeping its permissions and signature.
+            macos-*) ditto -c -k --keepParent "$dir" "$dir.zip" ;;
+            *) tar czf "$dir.tar.gz" "$dir" ;;
+          esac
+          rm -rf "$dir"
+          ls -la
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dithergl-${{ matrix.name }}
+          path: dist/*
+          retention-days: 14
+
+  web:
+    name: Package web
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: wasm-bindgen version from Cargo.lock
+        id: bindgen
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/version = "\(.*\)"/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
+      - name: Build and package
+        run: |
+          web/build.sh
+          dir="dithergl-${GITHUB_REF_NAME//\//-}-web"
+          mkdir -p "dist/$dir"
+          cp -R web/index.html web/favicon.png web/pkg "dist/$dir/"
+          (cd dist && zip -qr "$dir.zip" "$dir" && rm -rf "$dir" && ls -la)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dithergl-web
+          path: dist/*
+          retention-days: 14
+
+  publish:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [desktop, web]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "ditherGL $GITHUB_REF_NAME" --generate-notes

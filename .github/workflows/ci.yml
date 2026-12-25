@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      bless:
+        description: "Regenerate the llvmpipe render references (uploaded as an artifact)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Must match `rust-version` in Cargo.toml (eframe is pinned to a version that builds on it).
+  RUST_TOOLCHAIN: "1.88"
+
+jobs:
+  linux:
+    name: Lint and test (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: System libraries (windowing, GL, audio)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev \
+            libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --locked
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      # Fails on known vulnerabilities; unmaintained and yanked crates only warn.
+      - run: cargo audit
+
+  # Renders the parity scenes with Mesa's software rasteriser (llvmpipe) under Xvfb and
+  # compares them with references from this renderer, so shader or pipeline regressions
+  # fail the PR. Parity with the original Python renderer is checked locally on an Apple
+  # GPU (`make parity`); GPUs differ in sin() precision, hence separate references.
+  render:
+    name: Render regression (llvmpipe)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: System libraries (build, Xvfb, Mesa)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev \
+            libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
+            xvfb mesa-utils libgl1-mesa-dri libegl1 libglx-mesa0 libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked -p dithergl
+      - name: Render and compare
+        env:
+          DITHERGL_FIXED_TIME: "1.5"
+          DITHERGL_SCRIPT: tools/parity/steps.json
+          DITHERGL_EXPECT_DIR: tools/parity/reference-llvmpipe
+          DITHERGL_EXPECT_UPDATE: ${{ inputs.bless && '1' || '0' }}
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          RUST_LOG: warn,dithergl::script=info
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          xvfb-run -a glxinfo -B | grep -iE "renderer string|version string" || true
+          xvfb-run -a -s "-screen 0 1920x1200x24" target/release/dithergl --assets assets --image lisa.jpg
+      - name: Upload regenerated references
+        if: inputs.bless
+        uses: actions/upload-artifact@v7
+        with:
+          name: reference-llvmpipe
+          path: tools/parity/reference-llvmpipe/
+      - name: Upload differing frames
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-diff
+          path: ${{ runner.temp }}/dithergl-parity/
+          if-no-files-found: ignore
+
+  wasm:
+    name: Web build (wasm32)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: wasm-bindgen version from Cargo.lock
+        id: bindgen
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/version = "\(.*\)"/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
+      - name: Build
+        run: web/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dithergl-web
+          path: |
+            web/index.html
+            web/favicon.png
+            web/pkg/
+          retention-days: 14
+
+  # macOS and Windows runners cost several times more minutes in a private repository,
+  # so they run after merges and on demand rather than on every pull request.
+  desktop:
+    name: Test and build (${{ matrix.os }})
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Build release
+        run: cargo build --release --locked -p dithergl
+      # The Windows build uses the GUI subsystem; MCP clients still talk to it over stdio pipes.
+      - name: MCP bridge answers over stdio
+        shell: bash
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            | perl -e 'alarm 60; exec @ARGV' target/release/dithergl mcp > mcp_out.json
+          cat mcp_out.json
+          grep -q '"protocolVersion"' mcp_out.json

@@ -1,0 +1,10 @@
+# Rust build output
+/target
+/web/pkg
+
+demo_recordings/
+*.log
+
+# Local editor state
+.claude/settings.local.json
+.DS_Store

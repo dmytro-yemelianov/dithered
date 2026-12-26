@@ -7,6 +7,7 @@
 - `crates/app` (`dithergl`): kernel services (`src/services/`), display host (`src/host.rs`), egui UI (`src/ui/`), hotkeys (`src/input.rs`), API server and MCP bridge (`src/api/`), wasm entry (`src/web.rs`), scripted runs (`src/script.rs`).
 - `assets/`: images, shader assets (`.glsl` with a `.json` card), music. Only add assets whose licence allows it, and list them in `THIRD_PARTY.md`; reference large binaries instead of committing them.
 - `web/`: browser shell and build script. `tools/`: pixel-parity check and headless-Chrome driver. `docs/api.md`: control API.
+- `ios/`: the iPhone and iPad app, a Swift shell around the bundled web version (`ios/build.sh`; the Xcode project is generated).
 
 ## Build, Test, Run
 - Run: `cargo run --release -p dithergl` (add `-- --api` for JSON-RPC on 127.0.0.1:47265).

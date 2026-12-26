@@ -544,6 +544,7 @@ fn main() {
     for size in [180, 512] {
         write(&root.join(format!("web/icon-{size}.png")), &png_bytes(&opaque, size));
     }
+    write(&root.join("ios/App/Assets.xcassets/AppIcon.appiconset/icon.png"), &png_bytes(&opaque, 1024));
     for (pt, scale) in [16, 32, 128, 256, 512].into_iter().flat_map(|pt| [(pt, 1), (pt, 2)]) {
         let suffix = if scale == 2 { "@2x" } else { "" };
         write(&iconset.join(format!("icon_{pt}x{pt}{suffix}.png")), &png_bytes(&mac, pt * scale));

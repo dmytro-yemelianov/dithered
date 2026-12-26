@@ -46,6 +46,21 @@ rebind keys in Settings and save them. The mouse drags to pan and the wheel zoom
 images, videos, shaders or audio on the window, or use File > Open, to load your own
 files. This works in the browser too.
 
+## iPhone and iPad app
+
+`ios/` holds an app around the web version: the files are inside it, so it works without a
+network. Recordings are saved in its folder in the Files app and offered to Photos and other apps.
+It needs Xcode, `brew install xcodegen` and the web build's tools; Swift code is in `ios/App`.
+
+```sh
+xcrun devicectl list devices                              # the id of a connected iPhone or iPad
+DITHERGL_TEAM=<Apple team id> ios/build.sh install <id>   # build, sign and install
+ios/build.sh test <simulator id>                          # the tests (xcrun simctl list devices)
+```
+
+With a free Apple account the installed app stops opening after 7 days: install it again. The
+App Store and TestFlight need the paid Apple Developer Program.
+
 ## Dither modes
 
 The Palette panel lists them; `set_dither_mode` takes the index and `get_state` returns the
